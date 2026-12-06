@@ -17,14 +17,21 @@ struct FileData {
     compressed: bool, // [*] Whether or not the file is compressed.
 }
 
-/// The data included in the file which DeBPF returns to the host program.
+/// A structure that includes the data of a file within a DBPF archive, which is returned to the host program.
+///
+/// Returned in a vector by decompress().
 #[derive(Debug, Default)]
 pub struct ReturnData {
-    pub fsz: u32,
+    /// The size of the returned file.
+    pub fsz: u32,      
+    /// The file's Type ID.
     pub tid: u32,
+    /// The file's Group ID.
     pub gid: u32,
+    /// The file's Index ID.
     pub iid: u64,
-    pub data: Vec<u8>,
+    /// The actual data included in the file, as a vector of bytes.
+    pub data: Vec<u8>, 
 }
 
 #[derive(Default)]
@@ -36,7 +43,9 @@ struct DBPFHeader {
     index_size: u32,   // How long is the index table?
 }
 
-/// Decompresses the DeBPF.
+/// Decompresses a provided DBPF archive by filename.
+///
+/// Returns either an error or a vector of the files that were extracted from the archive, as a ReturnData struct.
 pub fn decompress(fname: &str) -> Result<Vec<ReturnData>, Box<dyn Error>> {
     let data: Vec<u8> = read(fname)?;
     let mut hdr = DBPFHeader::default();
